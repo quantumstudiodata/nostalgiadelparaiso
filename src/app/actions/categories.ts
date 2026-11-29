@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { refreshSiteData } from "@/lib/cached-db";
 import { prisma } from "@/lib/prisma";
 import { requireManager } from "@/lib/permissions";
 import { slugify } from "@/lib/slug";
@@ -14,6 +15,7 @@ export type CategoryInput = {
 
 function revalidateAll() {
   revalidatePath("/", "layout");
+  refreshSiteData();
 }
 
 async function uniqueSlug(name: string, exceptId?: string) {

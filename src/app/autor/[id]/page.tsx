@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/cached-db";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { PostRow } from "@/components/site/wix-blog";
 
 async function getWriter(id: string) {
-  return prisma.writer.findUnique({ where: { id } });
+  return db.writer.findUnique({ where: { id } });
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -18,7 +18,7 @@ export default async function WriterPage({ params }: { params: Promise<{ id: str
   const writer = await getWriter((await params).id);
   if (!writer) notFound();
 
-  const posts = await prisma.post.findMany({
+  const posts = await db.post.findMany({
     where: { writerId: writer.id, status: "PUBLISHED" },
     orderBy: { publishedAt: "desc" },
     take: 12,

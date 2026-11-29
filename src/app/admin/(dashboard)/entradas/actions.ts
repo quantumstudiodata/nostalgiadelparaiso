@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { refreshSiteData } from "@/lib/cached-db";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -59,6 +60,7 @@ function revalidatePosts(slug?: string) {
   revalidatePath("/admin");
   revalidatePath("/blog");
   revalidatePath("/");
+  refreshSiteData();
   if (slug) revalidatePath(`/blog/${slug}`);
 }
 

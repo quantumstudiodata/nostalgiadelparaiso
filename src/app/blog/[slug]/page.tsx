@@ -4,6 +4,7 @@ import { siteUrl } from "@/lib/email";
 import { notFound, permanentRedirect } from "next/navigation";
 import { slugify } from "@/lib/slug";
 import Link from "next/link";
+import { db } from "@/lib/cached-db";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { canWritePosts, isManager } from "@/lib/permissions";
@@ -22,7 +23,7 @@ import { addComment, deleteComment } from "@/app/actions/community";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await prisma.post.findFirst({
+  const post = await db.post.findFirst({
     where: { slug, status: "PUBLISHED" },
     select: { title: true, seoTitle: true, seoDescription: true, excerpt: true, content: true, coverImage: true, slug: true, publishedAt: true, updatedAt: true, writer: { select: { name: true } } },
   });
@@ -63,7 +64,8 @@ export default async function PostPage({
   // Writers can preview drafts from the editor ("Vista previa"); everyone else sees published posts only.
   const viewerSession = await auth();
   const canPreview = canWritePosts(viewerSession?.user?.role);
-  const post = await prisma.post.findFirst({
+  // Writers read straight from the database so drafts and fresh edits show; visitors get the cached copy.
+  const post = await (canPreview ? prisma : db).post.findFirst({
     where: { slug, ...(canPreview ? {} : { status: "PUBLISHED" }) },
     include: {
       category: true,
@@ -77,7 +79,7 @@ export default async function PostPage({
     const plain = slugify(decodeURIComponent(slug));
     const candidates = [plain, plain.replace(/-\d+$/, "")].filter((c) => c && c !== slug);
     for (const candidate of candidates) {
-      const match = await prisma.post.findFirst({ where: { slug: candidate, status: "PUBLISHED" }, select: { slug: true } });
+      const match = await db.post.findFirst({ where: { slug: candidate, status: "PUBLISHED" }, select: { slug: true } });
       if (match) permanentRedirect(`/blog/${match.slug}`);
     }
     notFound();
@@ -85,7 +87,7 @@ export default async function PostPage({
 
   const session = viewerSession;
   const [sameCategory, founder, social] = await Promise.all([
-    prisma.post.findMany({
+    db.post.findMany({
       where: { status: "PUBLISHED", categoryId: post.categoryId, id: { not: post.id } },
       orderBy: { publishedAt: "desc" },
       take: 8,
@@ -97,7 +99,7 @@ export default async function PostPage({
   // "Seguir leyendo": the same category first, then the latest from the rest of the blog.
   const others =
     sameCategory.length < 8
-      ? await prisma.post.findMany({
+      ? await db.post.findMany({
           where: { status: "PUBLISHED", categoryId: { not: post.categoryId } },
           orderBy: { publishedAt: "desc" },
           take: 8 - sameCategory.length,

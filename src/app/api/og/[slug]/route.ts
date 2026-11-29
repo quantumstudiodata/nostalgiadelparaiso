@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/cached-db";
 
 export const runtime = "nodejs";
 
@@ -11,7 +11,7 @@ const FALLBACK = "/images/hero-portada.jpg";
  */
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = await prisma.post.findFirst({
+  const post = await db.post.findFirst({
     where: { slug: decodeURIComponent(slug), status: "PUBLISHED" },
     select: { coverImage: true, content: true },
   });

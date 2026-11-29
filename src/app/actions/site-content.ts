@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { refreshSiteData } from "@/lib/cached-db";
 import { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -16,6 +17,7 @@ async function requireEditor() {
 
 function revalidateSiteContentPaths() {
   revalidatePath("/", "layout");
+  refreshSiteData();
 }
 
 export async function updateSiteBlockField(blockId: string, key: string, value: string) {

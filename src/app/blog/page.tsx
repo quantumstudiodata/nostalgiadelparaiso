@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/cached-db";
 import { auth } from "@/auth";
 import { canEditSite } from "@/lib/edit-mode";
 import { getSiteBlock } from "@/lib/site-blocks";
@@ -23,11 +23,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const cardInclude = { category: true, writer: true } as const;
-const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
+// Rounded to the hour so the cached "most read" query is reused for that hour.
+const daysAgo = (n: number) => new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - n * 24 * 60 * 60 * 1000);
 
 /** Published posts ordered by page views since `since` (posts without views are left out). */
 async function mostViewed(since: Date, take: number) {
-  const rows = await prisma.pageView.groupBy({
+  const rows = await db.pageView.groupBy({
     by: ["postId"],
     where: { createdAt: { gte: since }, postId: { not: null } },
     _count: { postId: true },
@@ -35,7 +36,7 @@ async function mostViewed(since: Date, take: number) {
     take: take * 2,
   });
   const ids = rows.map((r) => r.postId!).filter(Boolean);
-  const posts = await prisma.post.findMany({ where: { id: { in: ids }, status: "PUBLISHED" }, include: cardInclude });
+  const posts = await db.post.findMany({ where: { id: { in: ids }, status: "PUBLISHED" }, include: cardInclude });
   const views = new Map(rows.map((r) => [r.postId, r._count.postId]));
   return posts
     .map((p) => ({ post: p, views: views.get(p.id) ?? 0 }))
@@ -71,15 +72,15 @@ export default async function BlogPage({
   // "Cargar más" grows the list: page n shows the first n × PAGE_SIZE posts.
   const shown = Math.max(1, Number(pagina) || 1) * PAGE_SIZE;
   const [categories, total, posts, featured, topRead, weeklyBlock] = await Promise.all([
-    prisma.category.findMany({
+    db.category.findMany({
       orderBy: { order: "asc" },
       include: { _count: { select: { posts: { where: { status: "PUBLISHED" } } } } },
     }),
-    prisma.post.count({ where }),
-    prisma.post.findMany({ where, orderBy: { publishedAt: "desc" }, take: shown, include: cardInclude }),
+    db.post.count({ where }),
+    db.post.findMany({ where, orderBy: { publishedAt: "desc" }, take: shown, include: cardInclude }),
     query
       ? Promise.resolve([])
-      : prisma.post.findMany({
+      : db.post.findMany({
           where: { status: "PUBLISHED", coverImage: { not: null }, ...(categoria ? { category: { slug: categoria } } : {}) },
           orderBy: { publishedAt: "desc" },
           take: 3,
@@ -91,18 +92,18 @@ export default async function BlogPage({
 
   // "Texto de la semana": the one chosen in edit mode, else this week's most read, else the latest.
   const weekly =
-    (weeklyBlock.slug && (await prisma.post.findFirst({ where: { slug: weeklyBlock.slug, status: "PUBLISHED" }, include: cardInclude }))) ||
+    (weeklyBlock.slug && (await db.post.findFirst({ where: { slug: weeklyBlock.slug, status: "PUBLISHED" }, include: cardInclude }))) ||
     (await mostViewed(daysAgo(7), 1))[0]?.post ||
     posts[0];
   const weeklyOptions = canEdit
-    ? await prisma.post.findMany({ where: { status: "PUBLISHED" }, orderBy: { publishedAt: "desc" }, take: 60, select: { slug: true, title: true } })
+    ? await db.post.findMany({ where: { status: "PUBLISHED" }, orderBy: { publishedAt: "desc" }, take: 60, select: { slug: true, title: true } })
     : [];
 
   // A category without photos keeps the cover with the latest posts, so the page does not jump when switching.
   const slides =
     featured.length > 0 || query
       ? featured
-      : await prisma.post.findMany({
+      : await db.post.findMany({
           where: { status: "PUBLISHED", coverImage: { not: null } },
           orderBy: { publishedAt: "desc" },
           take: 3,

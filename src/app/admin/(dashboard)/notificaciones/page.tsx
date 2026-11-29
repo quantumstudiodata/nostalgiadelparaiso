@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
+import { refreshSiteData } from "@/lib/cached-db";
 import { prisma } from "@/lib/prisma";
 import { requireManager, requireManagerPage } from "@/lib/permissions";
 import { ContactReply } from "@/components/admin/contact-reply";
@@ -19,6 +20,7 @@ async function markAllRead() {
   await requireManager();
   await prisma.notification.updateMany({ where: { read: false }, data: { read: true } });
   revalidatePath("/admin", "layout");
+  refreshSiteData();
 }
 
 async function deleteNotification(id: string) {
@@ -26,6 +28,7 @@ async function deleteNotification(id: string) {
   await requireManager();
   await prisma.notification.deleteMany({ where: { id } });
   revalidatePath("/admin", "layout");
+  refreshSiteData();
 }
 
 async function deleteAllNotifications() {
@@ -33,6 +36,7 @@ async function deleteAllNotifications() {
   await requireManager();
   await prisma.notification.deleteMany({});
   revalidatePath("/admin", "layout");
+  refreshSiteData();
 }
 
 async function deleteMessage(id: string) {
@@ -40,6 +44,7 @@ async function deleteMessage(id: string) {
   await requireManager();
   await prisma.contactMessage.deleteMany({ where: { id } });
   revalidatePath("/admin/notificaciones");
+  refreshSiteData();
 }
 
 /** Small round "X" that deletes one row. */

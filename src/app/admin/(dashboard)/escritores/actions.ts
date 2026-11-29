@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { refreshSiteData } from "@/lib/cached-db";
 import { prisma } from "@/lib/prisma";
 import { requireManager } from "@/lib/permissions";
 
@@ -18,6 +19,7 @@ function readWriter(formData: FormData) {
 function revalidateAll(id?: string) {
   revalidatePath("/admin/escritores");
   revalidatePath("/", "layout");
+  refreshSiteData();
   if (id) revalidatePath(`/autor/${id}`);
 }
 

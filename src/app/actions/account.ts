@@ -2,6 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
+import { refreshSiteData } from "@/lib/cached-db";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { emailConfigured } from "@/lib/email";
@@ -40,6 +41,7 @@ export async function updateProfile(_prev: AccountState, formData: FormData): Pr
     },
   });
   revalidatePath("/", "layout");
+  refreshSiteData();
   return { ok: true, message: "Perfil guardado." };
 }
 
@@ -94,5 +96,6 @@ export async function confirmEmailChange(_prev: AccountState, formData: FormData
 
   await prisma.user.update({ where: { id: session.user.id }, data: { email } });
   revalidatePath("/admin/cuenta");
+  refreshSiteData();
   return { ok: true, message: "Tu correo quedó cambiado. Úsalo la próxima vez que inicies sesión." };
 }

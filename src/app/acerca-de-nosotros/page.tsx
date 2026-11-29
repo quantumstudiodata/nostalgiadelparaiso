@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/cached-db";
 import { auth } from "@/auth";
 import { canEditSite } from "@/lib/edit-mode";
 import { getSiteBlock } from "@/lib/site-blocks";
@@ -56,7 +56,7 @@ export default async function AboutPage() {
       bioSize?: string;
     }>("about.page"),
     getSiteBlock<Partial<typeof NOSTALGIA_DEFAULTS> & { titleSize?: string; bodySize?: string }>("about.nostalgia"),
-    prisma.post.findMany({
+    db.post.findMany({
       where: { status: "PUBLISHED" },
       orderBy: { publishedAt: "desc" },
       take: 3,

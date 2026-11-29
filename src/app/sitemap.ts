@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/cached-db";
 import { siteUrl } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
@@ -8,9 +8,9 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const [posts, categories, writers] = await Promise.all([
-    prisma.post.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true }, orderBy: { publishedAt: "desc" } }),
-    prisma.category.findMany({ select: { slug: true } }),
-    prisma.writer.findMany({ where: { posts: { some: { status: "PUBLISHED" } } }, select: { id: true, updatedAt: true } }),
+    db.post.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true }, orderBy: { publishedAt: "desc" } }),
+    db.category.findMany({ select: { slug: true } }),
+    db.writer.findMany({ where: { posts: { some: { status: "PUBLISHED" } } }, select: { id: true, updatedAt: true } }),
   ]);
   return [
     { url: base, changeFrequency: "weekly", priority: 1 },

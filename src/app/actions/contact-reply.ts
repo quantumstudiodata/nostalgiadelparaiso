@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { refreshSiteData } from "@/lib/cached-db";
 import { prisma } from "@/lib/prisma";
 import { requireManager } from "@/lib/permissions";
 import { contactReplyEmail } from "@/lib/email-templates";
@@ -25,5 +26,6 @@ export async function replyToContact(messageId: string, _prev: ReplyState, formD
 
   await prisma.contactMessage.update({ where: { id: messageId }, data: { reply, repliedAt: new Date() } });
   revalidatePath("/admin/notificaciones");
+  refreshSiteData();
   return { ok: true };
 }

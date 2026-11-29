@@ -2,6 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
+import { refreshSiteData } from "@/lib/cached-db";
 import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import { prisma } from "@/lib/prisma";
@@ -50,6 +51,7 @@ export async function subscribe(_prev: FormState, formData: FormData): Promise<F
   });
   await notify("subscriber", `Nueva suscripción: ${email}`, "/admin/suscriptores");
   revalidatePath("/admin/suscriptores");
+  refreshSiteData();
   await sendWelcomeEmail(email, subscriber.unsubscribeToken);
   return { ok: true, message: "¡Listo! Te suscribiste. Te avisaremos por correo cada vez que haya una entrada nueva." };
 }
@@ -91,6 +93,7 @@ async function afterVerified(email: string, name: string) {
   await prisma.subscriber.upsert({ where: { email }, update: { name, verified: true }, create: { email, name, verified: true } });
   await notify("signup", `${name} creó una cuenta (${email})`, "/admin/suscriptores");
   revalidatePath("/admin/suscriptores");
+  refreshSiteData();
 }
 
 export async function verifyRegistration(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -180,6 +183,7 @@ export async function addComment(postId: string, _prev: FormState, formData: For
   const who = session?.user?.name ?? guest?.authorName ?? "Alguien";
   await notify("comment", `${who} comentó en “${post.title}”${rating ? ` (${"★".repeat(rating)})` : ""}`, `/blog/${post.slug}#comentarios`);
   revalidatePath(`/blog/${post.slug}`);
+  refreshSiteData();
   return { ok: true };
 }
 
@@ -191,6 +195,7 @@ export async function deleteComment(commentId: string) {
 
   await prisma.comment.delete({ where: { id: commentId } });
   revalidatePath(`/blog/${comment.post.slug}`);
+  refreshSiteData();
 }
 
 /* ---------- Likes ---------- */

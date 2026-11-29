@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { refreshSiteData } from "@/lib/cached-db";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireManager } from "@/lib/permissions";
@@ -19,5 +20,6 @@ export async function saveSiteSeo(_prev: SeoFormState, formData: FormData): Prom
     create: { id: "site.seo", page: "site", label: "SEO del sitio", fields },
   });
   revalidatePath("/", "layout");
+  refreshSiteData();
   return { ok: true };
 }

@@ -5,7 +5,7 @@ import { classifySource } from "@/lib/traffic";
 import { auth } from "@/auth";
 import { canWritePosts } from "@/lib/permissions";
 
-const BOT_RE = /bot|crawl|spider|slurp|preview|headless|lighthouse/i;
+const BOT_RE = /bot|crawl|spider|slurp|preview|headless|lighthouse|mediapartners|adsbot|google-|facebookexternalhit|bingpreview/i;
 
 export async function POST(request: Request) {
   if (BOT_RE.test(request.headers.get("user-agent") ?? "")) return new NextResponse(null, { status: 204 });

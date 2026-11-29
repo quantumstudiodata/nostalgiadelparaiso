@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { refreshSiteData } from "@/lib/cached-db";
 import { prisma } from "@/lib/prisma";
 import { requireManager, type AppRole } from "@/lib/permissions";
 
@@ -15,6 +16,7 @@ function allowedRole(manager: { role: AppRole }, role: string): role is AppRole 
 function revalidateAll() {
   revalidatePath("/admin/suscriptores");
   revalidatePath("/", "layout");
+  refreshSiteData();
 }
 
 /** Managers only grant roles. Accounts and passwords belong to each person. */

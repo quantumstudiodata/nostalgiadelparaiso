@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/cached-db";
 import { siteUrl } from "@/lib/email";
 import { postSummary } from "@/lib/email-templates";
 import { SITE_NAME } from "@/lib/seo";
@@ -12,7 +12,7 @@ const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").rep
 export async function GET() {
   const base = siteUrl();
   const seo = await getSiteSeo();
-  const posts = await prisma.post.findMany({
+  const posts = await db.post.findMany({
     where: { status: "PUBLISHED" },
     orderBy: { publishedAt: "desc" },
     take: 30,

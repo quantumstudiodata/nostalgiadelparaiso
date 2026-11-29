@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/cached-db";
 import { auth } from "@/auth";
 import { canEditSite } from "@/lib/edit-mode";
 import { getSiteBlock } from "@/lib/site-blocks";
@@ -58,11 +58,11 @@ export default async function HomePage() {
       buttons?: EditableButtonItem[];
     }>("home.about"),
     getSiteBlock<{ name: string; bio?: string }>("sidebar.author"),
-    prisma.category.findMany({
+    db.category.findMany({
       orderBy: { order: "asc" },
       include: { _count: { select: { posts: { where: { status: "PUBLISHED" } } } } },
     }),
-    prisma.post.findMany({
+    db.post.findMany({
       where: { status: "PUBLISHED" },
       orderBy: { publishedAt: "desc" },
       take: 120,
