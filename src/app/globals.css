@@ -147,3 +147,12 @@ html { scroll-padding-top: 140px; }
   .ken-burns, .rise-in, .pop, .eq span { animation: none; }
   .lift, .lift img { transition: none; }
 }
+
+/* Stand-ins with the same proportions as each font, shown only while it loads (see src/app/layout.tsx). */
+@font-face { font-family: "DM Sans Fallback"; src: local("Arial"); ascent-override: 94.9%; descent-override: 29.66%; line-gap-override: 0%; size-adjust: 104.53%; }
+@font-face { font-family: "Fraunces Fallback"; src: local("Times New Roman"); ascent-override: 84.71%; descent-override: 22.09%; line-gap-override: 0%; size-adjust: 115.45%; }
+@font-face { font-family: "Playfair Display Fallback"; src: local("Times New Roman"); ascent-override: 97.25%; descent-override: 22.56%; line-gap-override: 0%; size-adjust: 111.26%; }
+@font-face { font-family: "Cormorant Garamond Fallback"; src: local("Times New Roman"); ascent-override: 95.27%; descent-override: 29.59%; line-gap-override: 0%; size-adjust: 96.98%; }
+
+/* Posts can ask for this font by name ("Sans (cuerpo)" in the editor). */
+@font-face { font-family: "DM Sans"; src: url("../fonts/dm-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }

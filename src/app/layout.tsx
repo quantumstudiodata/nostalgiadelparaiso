@@ -1,36 +1,59 @@
 import type { Metadata } from "next";
-import { DM_Sans, Fraunces, Playfair_Display, Cormorant_Garamond } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { PageTracker } from "@/components/site/page-tracker";
 import { siteUrl } from "@/lib/email";
 import { ADSENSE_CLIENT, SITE_NAME } from "@/lib/seo";
 import { getSiteSeo } from "@/lib/site-seo";
 
-const sansBody = DM_Sans({
+// The fonts live in src/fonts (same files Google Fonts serves, latin subset, SIL Open Font License),
+// so a build never depends on downloading them.
+// The "… Fallback" faces are in globals.css.
+const sansBody = localFont({
   variable: "--font-sans-body",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  src: [
+    { path: "../fonts/dm-sans.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/dm-sans.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/dm-sans.woff2", weight: "700", style: "normal" },
+  ],
+  adjustFontFallback: false,
+  fallback: ["DM Sans Fallback"],
 });
 
-const serifDisplay = Fraunces({
+const serifDisplay = localFont({
   variable: "--font-serif-display",
-  subsets: ["latin"],
-  weight: ["400", "600", "800"],
-  style: ["normal", "italic"],
+  src: [
+    { path: "../fonts/fraunces.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/fraunces.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/fraunces.woff2", weight: "800", style: "normal" },
+    { path: "../fonts/fraunces-italic.woff2", weight: "400", style: "italic" },
+    { path: "../fonts/fraunces-italic.woff2", weight: "600", style: "italic" },
+    { path: "../fonts/fraunces-italic.woff2", weight: "800", style: "italic" },
+  ],
+  adjustFontFallback: false,
+  fallback: ["Fraunces Fallback"],
 });
 
 // The blog list and post pages keep the original Wix look: Playfair titles, Cormorant headings.
-const playfair = Playfair_Display({
+const playfair = localFont({
   variable: "--font-playfair-src",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
+  src: [
+    { path: "../fonts/playfair-display.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/playfair-display.woff2", weight: "700", style: "normal" },
+    { path: "../fonts/playfair-display-italic.woff2", weight: "400", style: "italic" },
+    { path: "../fonts/playfair-display-italic.woff2", weight: "700", style: "italic" },
+  ],
+  adjustFontFallback: false,
+  fallback: ["Playfair Display Fallback"],
 });
 
-const cormorant = Cormorant_Garamond({
+const cormorant = localFont({
   variable: "--font-cormorant-src",
-  subsets: ["latin"],
-  weight: ["600"],
+  src: [
+    { path: "../fonts/cormorant-garamond.woff2", weight: "600", style: "normal" },
+  ],
+  adjustFontFallback: false,
+  fallback: ["Cormorant Garamond Fallback"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
