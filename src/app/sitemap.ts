@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { db } from "@/lib/cached-db";
 import { siteUrl } from "@/lib/email";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 86400;
 
 /** Every public page, so Google finds all the posts. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

@@ -4,7 +4,7 @@ import { postSummary } from "@/lib/email-templates";
 import { SITE_NAME } from "@/lib/seo";
 import { getSiteSeo } from "@/lib/site-seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 86400;
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 

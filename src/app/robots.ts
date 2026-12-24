@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       // Photos (/api/images) and share previews (/api/og) must stay reachable for Google Images and social apps.
       allow: ["/", "/api/images/", "/api/og/"],
-      disallow: ["/admin", "/api/", "/cuenta", "/recuperar", "/registro/verificar", "/suscripcion", "/baja"],
+      disallow: ["/admin", "/vivo", "/api/", "/cuenta", "/recuperar", "/registro/verificar", "/suscripcion", "/baja"],
     },
     sitemap: `${siteUrl()}/sitemap.xml`,
   };

@@ -9,7 +9,9 @@ import { prisma } from "@/lib/prisma";
  */
 export const SITE_DATA_TAG = "site-data";
 // Safety net: even without edits, cached answers are refreshed after this many seconds.
-const MAX_AGE = 60 * 60;
+// Only the page views ("Lo más leído") change on their own, so those are refreshed every hour.
+const MAX_AGE = 24 * 60 * 60;
+const VIEWS_MAX_AGE = 60 * 60;
 
 type ReadMethod = "findMany" | "findFirst" | "findUnique" | "count" | "groupBy";
 type Model = "post" | "category" | "writer" | "siteBlock" | "pageView" | "comment";
@@ -29,21 +31,19 @@ function decode<T>(text: string): T {
   );
 }
 
-const read = unstable_cache(
-  async (model: Model, method: ReadMethod, args: string) => {
-    const delegate = prisma[model] as unknown as Record<ReadMethod, (a: unknown) => Promise<unknown>>;
-    return encode(await delegate[method](decode(args)));
-  },
-  ["db-read"],
-  { tags: [SITE_DATA_TAG], revalidate: MAX_AGE },
-);
+const query = async (model: Model, method: ReadMethod, args: string) => {
+  const delegate = prisma[model] as unknown as Record<ReadMethod, (a: unknown) => Promise<unknown>>;
+  return encode(await delegate[method](decode(args)));
+};
+const readContent = unstable_cache(query, ["db-read"], { tags: [SITE_DATA_TAG], revalidate: MAX_AGE });
+const readViews = unstable_cache(query, ["db-read-views"], { tags: [SITE_DATA_TAG], revalidate: VIEWS_MAX_AGE });
 
 export const db = new Proxy({} as CachedDb, {
   get: (_target, model: Model) =>
     new Proxy(
       {},
       {
-        get: (_t, method: ReadMethod) => async (args?: unknown) => decode(await read(model, method, encode(args ?? {}))),
+        get: (_t, method: ReadMethod) => async (args?: unknown) => decode(await (model === "pageView" ? readViews : readContent)(model, method, encode(args ?? {}))),
       },
     ),
 });

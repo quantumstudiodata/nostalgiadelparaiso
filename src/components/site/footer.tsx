@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { auth } from "@/auth";
-import { canEditSite } from "@/lib/edit-mode";
+import { canEditSite, sessionFor } from "@/lib/edit-mode";
 import { getSiteBlock } from "@/lib/site-blocks";
 import { updateSiteBlockField } from "@/app/actions/site-content";
 import { ContactForm } from "@/components/site/contact-form";
@@ -10,8 +9,8 @@ import { EditableText } from "@/components/site/editable";
 const CONTACT_SUBTITLE = "· La palabra es tuya, mía y de todos.";
 const ABOUT = "Ecosistema cultural de Ángeles Nava: poesía, talleres y Cultura de Paz.";
 
-export async function SiteFooter() {
-  const [session, footer] = await Promise.all([auth(), getSiteBlock<{ contactSubtitle?: string; about?: string }>("site.footer")]);
+export async function SiteFooter({ live = false }: { live?: boolean } = {}) {
+  const [session, footer] = await Promise.all([sessionFor(live), getSiteBlock<{ contactSubtitle?: string; about?: string }>("site.footer")]);
   const canEdit = await canEditSite(session);
 
   const saveField = (key: string) => updateSiteBlockField.bind(null, "site.footer", key);

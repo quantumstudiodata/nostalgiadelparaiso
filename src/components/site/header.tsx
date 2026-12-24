@@ -1,10 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
-import { auth, signOut } from "@/auth";
+import { signOut } from "@/auth";
 import { getSocialLinks } from "@/lib/social-links";
 import { getSiteBlock } from "@/lib/site-blocks";
 import { isManager } from "@/lib/permissions";
-import { isPreviewing } from "@/lib/edit-mode";
+import { isPreviewing, sessionFor } from "@/lib/edit-mode";
 import { updateSiteBlockField } from "@/app/actions/site-content";
 import { SiteMenu } from "@/components/site/site-menu";
 import { navWithLabels } from "@/components/site/nav-links";
@@ -25,12 +25,12 @@ function LogoutIcon() {
 }
 
 /** `overlay`: the header sits over the page's cover photo (white text) and turns white once you scroll. */
-export async function SiteHeader({ overlay: wantsOverlay = false }: { overlay?: boolean } = {}) {
+export async function SiteHeader({ overlay: wantsOverlay = false, live = false }: { overlay?: boolean; live?: boolean } = {}) {
   const [session, social, navLabels, previewing] = await Promise.all([
-    auth(),
+    sessionFor(live),
     getSocialLinks(),
     getSiteBlock<Record<string, string>>("site.nav"),
-    isPreviewing(),
+    live ? isPreviewing() : false,
   ]);
   const user = session?.user;
   const manager = isManager(user?.role);

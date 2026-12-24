@@ -17,7 +17,20 @@ const wixRedirects = [
   { source: "/pol%C3%ADtica-de-privacidad", destination: "/politica-de-privacidad" },
 ].map((r) => ({ ...r, permanent: true }));
 
+// Public pages are saved and handed out as they are. Only whoever is signed in (or filters the blog) gets
+// the version under /vivo, which is built on each request. See src/lib/edit-mode.ts.
+const sessionCookies = ["__Secure-authjs.session-token", "__Secure-authjs.session-token.0", "authjs.session-token", "authjs.session-token.0"];
+const publicPages = ["/", "/blog", "/blog/:slug", "/autor/:id", "/acerca-de-nosotros", "/terminos-y-condiciones", "/politica-de-privacidad"];
+const live = (source: string) => (source === "/" ? "/vivo" : `/vivo${source}`);
+const liveRewrites = [
+  ...publicPages.flatMap((source) => sessionCookies.map((key) => ({ source, has: [{ type: "cookie" as const, key }], destination: live(source) }))),
+  ...["q", "categoria", "pagina"].map((key) => ({ source: "/blog", has: [{ type: "query" as const, key }], destination: "/vivo/blog" })),
+];
+
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return { beforeFiles: liveRewrites, afterFiles: [], fallback: [] };
+  },
   async redirects() {
     return [
       // One address for Google: www.nostalgiadelparaiso.com goes to nostalgiadelparaiso.com.
